@@ -1,68 +1,26 @@
-// IMPORTANT: Replace this with your WhatsApp number in international format.
- // Kenya example: 2547XXXXXXXX (do not include +, spaces or dashes).
-const WHATSAPP_NUMBER = "254799255112";
+// Put your WhatsApp number here: country code first, no + or spaces (e.g. 2547XXXXXXXX)
+const WHATSAPP = "254799255112";
 
-const menuToggle = document.getElementById("menuToggle");
-const mainNav = document.getElementById("mainNav");
+const $ = id => document.getElementById(id);
 
-menuToggle.addEventListener("click", () => {
-  const isOpen = mainNav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.textContent = isOpen ? "✕" : "☰";
+$("scrub").addEventListener("input", e => {
+  const v = +e.target.value, web = v >= 50;
+  $("head").style.left = v + "%";
+  $("preview").classList.toggle("web", web);
+  $("pTitle").textContent = web ? "Web development" : "Video editing";
+  $("pText").textContent = web
+    ? "A website that looks right on every phone."
+    : "Raw clips cut into a video people want to finish.";
 });
 
-mainNav.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.textContent = "☰";
-  });
-});
-
-document.getElementById("year").textContent = new Date().getFullYear();
-
-function whatsappReady() {
-  return /^\d{10,15}$/.test(WHATSAPP_NUMBER) && !WHATSAPP_NUMBER.includes("X");
-}
-
-function openWhatsApp(message) {
-  if (!whatsappReady()) {
-    alert("Add your WhatsApp number in script.js first. Use country code format, e.g. 2547XXXXXXXX.");
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!WHATSAPP) {
+    $("note").textContent = "Messaging isn’t set up yet. Please check back soon.";
     return;
   }
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
-document.querySelectorAll("[data-service]").forEach(link => {
-  link.addEventListener("click", () => {
-    const service = link.dataset.service;
-    const select = document.getElementById("service");
-    const matching = [...select.options].find(option => option.text.toLowerCase() === service.toLowerCase());
-    if (matching) select.value = matching.value;
-  });
+  const msg = `Hi, I'm ${$("name").value}. I need: ${$("service").value}.\n${$("details").value}`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
 });
 
-document.getElementById("contactForm").addEventListener("submit", event => {
-  event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const name = String(form.get("name") || "").trim();
-  const business = String(form.get("business") || "").trim();
-  const service = String(form.get("service") || "").trim();
-  const message = String(form.get("message") || "").trim();
-
-  const enquiry = [
-    "Hello Dolla Digital Studio! I'd like to make an enquiry.",
-    `Name: ${name}`,
-    business ? `Business: ${business}` : "",
-    `Service: ${service}`,
-    message ? `Details: ${message}` : ""
-  ].filter(Boolean).join("\n");
-
-  openWhatsApp(enquiry);
-});
-
-document.getElementById("floatingWhatsApp").addEventListener("click", event => {
-  event.preventDefault();
-  openWhatsApp("Hello Dolla Digital Studio! I'd like to ask about your services.");
-});
+$("year").textContent = new Date().getFullYear();
